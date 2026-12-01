@@ -113,6 +113,7 @@
     <div class="views" role="tablist">
       <button class="view on" data-v="orders" type="button">Заявки</button>
       <button class="view" data-v="metrics" type="button">Статистика</button>
+      <button class="view" data-v="mm" type="button">Мастермайнд</button>
     </div>
 
     <section id="metrics" hidden>
@@ -135,6 +136,11 @@
         <div id="sources"></div>
       </div>
       <p class="sub" style="margin-top:12px">Посетитель — один браузер. Один человек с двух телефонов считается дважды. Данные копятся с момента подключения статистики.</p>
+    </section>
+
+    <section id="mm" hidden>
+      <p class="sub" style="margin-top:12px">Кто записался на жеке мастермайнд с сайта.</p>
+      <div id="mm-list"></div>
     </section>
 
     <section id="orders">
@@ -286,9 +292,19 @@ document.querySelectorAll('.view').forEach(b => b.addEventListener('click', () =
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x === b));
   $('orders').hidden = b.dataset.v !== 'orders';
   $('metrics').hidden = b.dataset.v !== 'metrics';
-  $('updated').parentElement.querySelector('h1').textContent = b.dataset.v === 'orders' ? 'Заявки' : 'Статистика';
+  $('mm').hidden = b.dataset.v !== 'mm';
+  $('updated').parentElement.querySelector('h1').textContent = { orders: 'Заявки', metrics: 'Статистика', mm: 'Мастермайнд' }[b.dataset.v];
   if (b.dataset.v === 'metrics') loadStats();
+  if (b.dataset.v === 'mm') loadMM();
 }));
+async function loadMM() {
+  let rows;
+  try { rows = await api('admin_mastermind', { p_pass: pass }); } catch (e) { $('mm-list').innerHTML = '<p class="empty">Нет связи с сервером</p>'; return; }
+  $('mm-list').innerHTML = rows.length ? rows.map(r => {
+    const wa = r.phone.replace(/\D/g, '');
+    return `<div class="order paid"><div class="o-name">${esc(r.name)}</div><div class="o-meta"><a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(r.phone)}</a><span>${when(r.created_at)}</span></div></div>`;
+  }).join('') : '<p class="empty">Пока никто не записался</p>';
+}
 document.querySelectorAll('.pchip').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.pchip').forEach(x => x.classList.toggle('on', x === b));
   days = +b.dataset.d;
@@ -298,7 +314,7 @@ document.querySelectorAll('.pchip').forEach(b => b.addEventListener('click', () 
 function start() {
   $('login').hidden = true; $('app').hidden = false;
   load();
-  clearInterval(timer); timer = setInterval(() => { load(); if (!$('metrics').hidden) loadStats(); }, 15000);
+  clearInterval(timer); timer = setInterval(() => { load(); if (!$('metrics').hidden) loadStats(); if (!$('mm').hidden) loadMM(); }, 15000);
 }
 function logout(msg) {
   pass = ''; try { sessionStorage.removeItem('admin_pass'); } catch (e) {}
