@@ -348,7 +348,7 @@
   footer a{color:rgba(255,255,255,.82);text-decoration:none}
   footer a:hover{color:#fff;text-decoration:underline}
 
-  body.is-expired .locked-panel,body.is-expired #video .poster,body.is-expired #video .pwrap,body.is-expired .how{display:none!important}
+  body.is-expired .locked-panel,body.is-expired #video .poster,body.is-expired #video .pwrap,body.is-expired #topvid-poster,body.is-expired #topvid-frame .pwrap,body.is-expired .how{display:none!important}
 
   @media (min-width:700px){
     .grid{grid-template-columns:repeat(5,1fr)}
@@ -388,6 +388,11 @@
           <span class="bigplay"><svg width="30" height="30" viewBox="0 0 24 24" fill="#0f1222" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
         </button>
         <div class="vf"><i></i></div>
+        <div class="expired">
+          <b>Кіріспе видео жабылды</b>
+          <span>Барлық сабақтарды ашып, кез келген уақытта көре аласың</span>
+          <button type="button" class="unlock-btn" data-buy style="border:0;cursor:pointer;font:inherit;font-weight:800">Ашу · <span class="price-txt">55 000 ₸</span></button>
+        </div>
       </div>
     </div>
   </section>
@@ -421,7 +426,7 @@
       <div class="st-slides" id="st-slides"></div>
       <span class="st-hint" aria-hidden="true">‹ тап ›</span>
     </div>
-    <p class="warn"><b>1-сабақ тегін.</b> <span id="hours-left">3</span> сағаттан кейін жабылады, үлгеріп көр!</p>
+    <p class="warn"><b>Кіріспе видео тегін.</b> <span id="hours-left">3</span> сағаттан кейін жабылады, үлгеріп көр!</p>
   </section>
 
   <section class="about" aria-label="@daurendreams кім?">
@@ -483,7 +488,7 @@
         <button type="button" class="unlock-btn" data-buy style="border:0;cursor:pointer;font:inherit;font-weight:800">Ашу · <span class="price-txt">55 000 ₸</span></button>
       </div>
       <div class="expired">
-        <b>Тегін сабақ жабылды</b>
+        <b>Сабақтар жабық</b>
         <span>Барлық сабақтарды ашып, кез келген уақытта көре аласың</span>
         <button type="button" class="unlock-btn" data-buy style="border:0;cursor:pointer;font:inherit;font-weight:800">Ашу · <span class="price-txt">55 000 ₸</span></button>
       </div>
@@ -519,7 +524,7 @@
 
   <section class="final">
     <h2>Миллиондаған қаралым әкелген <span id="final-count">15</span> сабақ</h2>
-    <p>Продюсерлік тәжірибемнің бәрі видеода. Бір рет төлейсің, сабақтар мәңгі сенде қалады. Бастау үшін 1-сабақты тегін көр.</p>
+    <p>Продюсерлік тәжірибемнің бәрі видеода. Бір рет төлейсің, сабақтар мәңгі сенде қалады. Бастау үшін кіріспе видеоны көр.</p>
     <button type="button" class="buy-btn buy-only" data-buy>Сабақтарды ашу · <span class="price-txt">55 000 ₸</span></button>
     <a class="cta" id="cta2" href="#" target="_blank" rel="noopener" style="background:transparent;box-shadow:none;border:1.5px solid rgba(255,255,255,.25)">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
@@ -628,7 +633,6 @@ const CONFIG = {
   contactUrl: 'https://t.me/daurendreamss', // Telegram-канал Даурена
   kaspiUrl: 'https://pay.kaspi.kz/pay/z8ebzhyh', // ссылка Kaspi Pay (QR в kaspi-qr.svg сделан из неё)
   phoneLogin: true,                     // вход по номеру телефона, с которого оплатили
-  fallbackFreeId: 'tCkyQO2QImQ',      // бесплатный урок, если база недоступна
   fallbackCount: 15,
   accessHours: 3,                       // сколько часов бесплатный урок доступен с первого визита
   // Сторис наверху. photo — ссылка на фото (фон слайда); если пусто — тёмный фон
@@ -640,13 +644,13 @@ const CONFIG = {
     { photo: 'img/story-garage.jpg', pos: '50% 85%', tag: 'Нәтиже', big: '2 жылда <span class="st-dash">—</span><br>3 гараж', text: '',
       // цены над машинами: x, y — положение в процентах слайда; price — текст плашки (пусто — плашка не показывается)
       chips: [
-        { x: 21, y: 41, label: 'Mercedes', price: '45 млн ₸' },   // белый Mercedes
+        { x: 21, y: 41, label: 'Mercedes', price: '50 млн ₸' },   // белый Mercedes
         { x: 51, y: 41, label: 'Li Auto', price: '25 млн ₸' },   // чёрный Li Auto
         { x: 81, y: 41, label: 'McLaren', price: '130 млн ₸' },   // фиолетовый McLaren
       ] },
     { photo: 'img/story-mclaren-poster.jpg', pos: '60% 100%', small: true, tag: 'McLaren', big: 'Армандар орындалады...', text: 'Мақсат + жүйелі контент. Осы жүйені сабақтарда толық көрсетемін' },
     { photo: 'img/story-plane.jpg', pos: '82% center', tag: 'Follow your dreams', big: 'Масштаб', text: 'Жыл сайын мақсаттар үлкейіп, тезірек орындалады' },
-    { photo: '', avatar: true, tag: '15 сабақ', big: '<em>1-сабақ</em> тегін', text: 'Миллион қаралым жинайтын контентті қалай түсіретінімді көрсеттім', cta: true },
+    { photo: '', avatar: true, tag: '15 сабақ', big: '<em>Кіріспе</em> видео', text: 'Миллион қаралым жинайтын контентті қалай түсіретінімді көрсеттім', cta: true },
   ],
   copyright: '© 2026 @daurendreams',
   // База (Supabase): уроки, цена и заявки хранятся там, не в коде страницы
@@ -750,7 +754,7 @@ function build() {
   document.querySelectorAll('.n-count').forEach(el => el.textContent = N);
   $('lesson-count').textContent = N;
   $('final-count').textContent = N;
-  $('list-note').innerHTML = free >= N ? '<b>Барлығы ашық</b>' : `<b>${free} тегін</b> · ${N - free} жабық`;
+  $('list-note').innerHTML = free >= N ? '<b>Барлығы ашық</b>' : free === 0 ? `<b>${N} жабық</b>` : `<b>${free} тегін</b> · ${N - free} жабық`;
   story.innerHTML = ''; list.innerHTML = '';
   lessons.forEach((l, i) => {
     story.appendChild(document.createElement('i'));
@@ -895,7 +899,7 @@ async function loadLessons() {
     lessons = await api('get_lessons', { p_token: token || null });
   } catch (e) {
     /* База недоступна: показываем бесплатный урок и замки, чтобы сайт продолжал работать */
-    lessons = Array.from({ length: CONFIG.fallbackCount }, (_, i) => ({ n: i + 1, title: (i + 1) + '-сабақ', youtube_id: i === 0 ? CONFIG.fallbackFreeId : null, locked: i !== 0 }));
+    lessons = Array.from({ length: CONFIG.fallbackCount }, (_, i) => ({ n: i + 1, title: (i + 1) + '-сабақ', youtube_id: null, locked: true }));
   }
   paid = lessons.length > 0 && lessons.every(l => !l.locked) && !!token;
   document.body.classList.toggle('is-paid', paid);
@@ -922,7 +926,7 @@ poster.addEventListener('click', startVideo);
       (st.avatar && av && !st.photo ? `<img class="st-ava" src="${av}" alt="">` : '') +
       (st.tag ? `<span class="st-tag">${st.tag}</span>` : '') + (st.big ? `<div class="st-big">${st.big}</div>` : '') + (st.text ? `<p class="st-txt">${st.text}</p>` : '') +
       (st.chips || []).filter(c => c.price).map(c => `<span class="st-chip" style="left:${c.x}%;top:${c.y}%">${c.label ? `<small>${c.label}</small>` : ''}${c.price}</span>`).join('') +
-      (st.cta ? '<button type="button" class="st-cta" data-free>▶ 1-сабақты тегін көр</button>' : '');
+      (st.cta ? '<button type="button" class="st-cta" data-free>▶ Кіріспе видеоны көр</button>' : '');
     wrap.appendChild(el);
   });
   let cur = 0, timer = null, left = DUR, started = 0, sound = false;
@@ -964,9 +968,9 @@ poster.addEventListener('click', startVideo);
       return;
     }
     if (!e.target.closest('[data-free]')) return;
-    const i = lessons.findIndex(l => !l.locked);
-    if (i >= 0) select(i, true);
-    $('player').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('topvid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const tp = $('topvid-poster');
+    if (!document.body.classList.contains('is-expired') && tp.style.display !== 'none') tp.click();
   });
   document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
   show(0);
@@ -1120,7 +1124,7 @@ loadLessons().then(() => {
 });
 
 /* Таймер: алғашқы кіруден бастап CONFIG.accessHours сағат (браузерде сақталады) */
-const KEY = 'lesson_deadline_v2';
+const KEY = 'lesson_deadline_v3';
 $('hours-left').textContent = CONFIG.accessHours;
 let deadline = Number(store.get(KEY));
 if (!deadline) {
@@ -1133,7 +1137,7 @@ function tick() {
   const t = Math.floor(left / 1000);
   $('clock').textContent = `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t % 3600 / 60))}:${pad(t % 60)}`;
   $('recbar').classList.toggle('urgent', left < 3600e3);
-  if (left === 0 && !paid) document.body.classList.add('is-expired');
+  if (left === 0 && !paid) { document.body.classList.add('is-expired'); unmountPlayer($('video')); unmountPlayer($('topvid-frame')); }
 }
 setInterval(tick, 1000);
 tick();
