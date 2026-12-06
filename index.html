@@ -181,6 +181,8 @@
 
   /* ---------- Ойнатқыш ---------- */
   .player{margin-top:28px;scroll-margin-top:60px}
+  .topvid{margin-top:20px}
+  .topvid .frame{box-shadow:0 22px 50px -26px rgba(15,18,34,.55)}
   .p-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
   .p-count{font-family:var(--display);font-weight:600;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
   .frame{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:20px;overflow:hidden;background:#0b0d18}
@@ -369,6 +371,14 @@
     <h1>Блог арқылы <span class="mark">миллиондаған қаралым</span> және табыс алып келетін <span class="mark">схемалар</span></h1>
     <p class="lede">Миллион қаралым жинайтын контентті қалай түсіретінімді 15 видеосабақта толық көрсеттім. Жеке продюсерлік жұмыстан әлдеқайда арзан — небәрі <b class="nowrap price-txt">55 000 ₸</b>.</p>
     <p class="sign">— <a href="https://www.instagram.com/daurendreams/" target="_blank" rel="noopener">@daurendreams</a></p>
+    <div class="topvid" id="topvid">
+      <div class="frame" id="topvid-frame">
+        <button class="poster" id="topvid-poster" type="button" aria-label="Видеоны көру">
+          <span class="bigplay"><svg width="30" height="30" viewBox="0 0 24 24" fill="#0f1222" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
+        </button>
+        <div class="vf"><i></i></div>
+      </div>
+    </div>
     <div class="reelhero" id="stories" role="region" aria-roledescription="сторис" aria-label="Dauren туралы сторис">
       <span class="r-bars" id="st-bars" aria-hidden="true"></span>
       <span class="r-who"><img src="img/dauren-avatar.jpg" alt="">daurendreams <span>· сторис</span></span>
@@ -600,6 +610,7 @@ const CONFIG = {
   authorName: '@daurendreams',       // аты профильде
   authorPhoto: 'img/dauren-avatar.jpg', // фото автора (ссылка на jpg/png); пусто — первая буква имени
   ctaText: 'Telegram арнаға өту',       // батырма мәтіні
+  topVideoId: 'JJ-NL1mDv50', // видео сверху главной (YouTube, доступ по ссылке)
   contactUrl: 'https://t.me/daurendreamss', // Telegram-канал Даурена
   kaspiUrl: 'https://pay.kaspi.kz/pay/z8ebzhyh', // ссылка Kaspi Pay (QR в kaspi-qr.svg сделан из неё)
   phoneLogin: true,                     // вход по номеру телефона, с которого оплатили
@@ -1052,6 +1063,23 @@ $('mm-form').addEventListener('submit', async e => {
     $('mm-err').innerHTML = `Жіберілмеді. Қайта бас немесе <a href="${CONFIG.contactUrl}" target="_blank" rel="noopener">Telegram-ға жаз</a>`;
   } finally { $('mm-btn').disabled = false; }
 });
+
+/* Видео сверху главной страницы (YouTube, по ссылке) */
+(() => {
+  const ID = CONFIG.topVideoId, fr = $('topvid-frame'), po = $('topvid-poster');
+  if (!ID) { $('topvid').hidden = true; return; }
+  const img = new Image();
+  img.onload = () => { po.style.backgroundImage = `url("${img.src}")`; };
+  img.onerror = () => { po.style.backgroundImage = `url("https://i.ytimg.com/vi/${ID}/hqdefault.jpg")`; };
+  img.src = `https://i.ytimg.com/vi/${ID}/maxresdefault.jpg`;
+  po.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    fr.appendChild(f); po.style.display = 'none';
+  });
+})();
 </script>
 </body>
 </html>
