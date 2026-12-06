@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@daurendreams — тегін сабақ</title>
+<meta name="description" content="Тегін видеосабақ: Reels арқылы қаралым жинау.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f7fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f7fb;--ink:#0f1222;--muted:#5d6277;--accent:#2f45ff;--line:#e1e4ee;--display:'Unbounded',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Onest',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:36px 16px calc(40px + env(safe-area-inset-bottom));text-align:center}
+  h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,6.4vw,44px);line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+  h1 .mark{color:var(--accent)}
+  .warn{margin-top:22px;font-weight:800;font-size:17px}
+  .timer{margin-top:6px;color:var(--muted);font-size:16px}
+  .timer b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .player{position:relative;margin-top:26px;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#0f1222 center/cover no-repeat;box-shadow:0 24px 60px -24px rgba(15,18,34,.45)}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .play{position:absolute;inset:0;width:100%;border:0;background:rgba(15,18,34,.18);cursor:pointer;display:grid;place-items:center}
+  .play span{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .play svg{margin-left:4px}
+  .cta{display:flex;align-items:center;justify-content:center;gap:8px;margin:26px auto 0;max-width:420px;height:58px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+  .note{margin-top:12px;color:var(--muted);font-size:14px}
+  .gone{display:none;margin-top:40px}
+  .gone h2{font-family:var(--display);font-size:22px}
+  .gone p{margin-top:10px;color:var(--muted)}
+  .expired #cta{display:none}
+  .expired .player,.expired .warn,.expired .timer,.expired .note{display:none}
+  .expired .gone{display:block}
+  .foot{margin-top:36px;font-size:14px;color:var(--muted)}
+  .foot a{color:inherit}
+</style>
+</head>
+<body>
+<main class="wrap" id="page">
+  <h1>Блог арқылы <span class="mark">миллиондаған қаралым</span> жинау: тегін сабақ</h1>
+  <p class="warn">Бетті жаппа</p>
+  <p class="timer">Сабаққа қолжетімділік <b id="left">24:00:00</b> кейін жабылады</p>
+
+  <div class="player" id="player" style="background-image:url('https://i.ytimg.com/vi/JJ-NL1mDv50/maxresdefault.jpg')">
+    <button class="play" id="play" type="button" aria-label="Видеоны қосу"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="#2f45ff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+  </div>
+
+  <a class="cta" id="cta" href="https://dauren-dreams.com/">Барлық 15 сабақты ашу</a>
+  <p class="note">Бір рет төлейсің, сабақтар мәңгі сенде қалады.</p>
+
+  <section class="gone">
+    <h2>Қолжетімділік мерзімі аяқталды</h2>
+    <p>Бұл сабақ жабылды. Барлық сабақтар негізгі сайтта.</p>
+    <a class="cta" href="https://dauren-dreams.com/">Негізгі сайтқа өту</a>
+  </section>
+
+  <p class="foot">@<a href="https://instagram.com/daurendreams" target="_blank" rel="noopener">daurendreams</a></p>
+</main>
+<script>
+const VIDEO = 'JJ-NL1mDv50', HOURS = 24, KEY = 'story_deadline_v1';
+const $ = id => document.getElementById(id);
+let deadline = 0;
+try { deadline = +localStorage.getItem(KEY) || 0; if (!deadline) { deadline = Date.now() + HOURS * 3600e3; localStorage.setItem(KEY, deadline); } } catch (e) { deadline = Date.now() + HOURS * 3600e3; }
+const pad = n => String(n).padStart(2, '0');
+function tick() {
+  const ms = deadline - Date.now();
+  if (ms <= 0) { $('page').classList.add('expired'); const f = $('player').querySelector('iframe'); if (f) f.remove(); return; }
+  const s = Math.floor(ms / 1000);
+  $('left').textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+}
+tick(); setInterval(tick, 1000);
+$('play').addEventListener('click', () => {
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${VIDEO}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  $('player').appendChild(f); $('play').remove();
+});
+$('cta').href = 'https://dauren-dreams.com/?src=story';
+</script>
+</body>
+</html>
