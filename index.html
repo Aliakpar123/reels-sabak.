@@ -187,6 +187,17 @@
   .p-count{font-family:var(--display);font-weight:600;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
   .frame{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:20px;overflow:hidden;background:#0b0d18}
   .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4}
+  /* Свой плеер поверх YouTube: шапка, логотип и ссылки YouTube обрезаны и закрыты, управление своё */
+  .pwrap{position:absolute;inset:0;z-index:4;overflow:hidden;background:#000 center/cover no-repeat}
+  .pwrap .pmask{position:absolute;inset:0;overflow:hidden}
+  .pwrap .pmask iframe{position:absolute;left:0;width:100%;top:calc(-1 * max(80px,18%));height:calc(100% + 2 * max(80px,18%));border:0;pointer-events:none;z-index:auto}
+  .pshield{position:absolute;left:0;right:0;top:0;bottom:46px;border:0;padding:0;background:transparent;cursor:pointer}
+  .pwrap:not(.playing):not(.loading) .pshield::after{content:"";position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;box-shadow:0 14px 34px rgba(0,0,0,.35);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f1222' d='M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z'/%3E%3C/svg%3E") center/30px no-repeat}
+  .pbar{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;background:rgba(11,13,24,.72);color:#fff}
+  .pbar button{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+  .pbar button:focus-visible{outline:2px solid #fff}
+  .pseek{flex:1;min-width:0;height:20px;accent-color:#fff;cursor:pointer}
+  .pwrap.loading .pbar{visibility:hidden}
   .vf{position:absolute;inset:12px;z-index:2;pointer-events:none}
   .vf::before,.vf::after,.vf i::before,.vf i::after{content:"";position:absolute;width:22px;height:22px;border:2.5px solid rgba(255,255,255,.9)}
   .vf::before{left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:6px}
@@ -337,7 +348,7 @@
   footer a{color:rgba(255,255,255,.82);text-decoration:none}
   footer a:hover{color:#fff;text-decoration:underline}
 
-  body.is-expired .locked-panel,body.is-expired #video .poster,body.is-expired #video iframe,body.is-expired .how{display:none!important}
+  body.is-expired .locked-panel,body.is-expired #video .poster,body.is-expired #video .pwrap,body.is-expired .how{display:none!important}
 
   @media (min-width:700px){
     .grid{grid-template-columns:repeat(5,1fr)}
@@ -770,11 +781,91 @@ function render() {
   });
 }
 
+/* Плеер без интерфейса YouTube (название, канал, логотип, ссылки спрятаны; свои кнопки) */
+let ytApi = null;
+function loadYT() {
+  if (ytApi) return ytApi;
+  ytApi = new Promise((res, rej) => {
+    if (window.YT && YT.Player) return res();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(); };
+    const sc = document.createElement('script');
+    sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => { ytApi = null; rej(); };
+    document.head.appendChild(sc);
+    setTimeout(() => rej(), 10000);
+  });
+  return ytApi;
+}
+const PI = {
+  play: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  vol: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  mute: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>'
+};
+function unmountPlayer(frame) {
+  frame.querySelectorAll('.pwrap').forEach(w => { if (w._destroy) w._destroy(); w.remove(); });
+}
+function mountPlayer(frame, id, cover, onEnd) {
+  unmountPlayer(frame);
+  const w = document.createElement('div');
+  w.className = 'pwrap loading';
+  if (cover) w.style.backgroundImage = `url("${cover}")`;
+  w.innerHTML = '<div class="pmask"><div class="pslot"></div></div>' +
+    '<button type="button" class="pshield" aria-label="Пауза / ойнату"></button>' +
+    `<div class="pbar"><button type="button" class="pp" aria-label="Пауза / ойнату">${PI.play}</button>` +
+    '<input class="pseek" type="range" min="0" max="1000" value="0" aria-label="Уақыт">' +
+    `<button type="button" class="pmute" aria-label="Дыбыс">${PI.vol}</button></div>`;
+  frame.appendChild(w);
+  let pl = null, timer = 0, dead = false;
+  w._destroy = () => { dead = true; clearInterval(timer); try { if (pl) pl.destroy(); } catch (e) {} };
+  const legacy = () => {
+    if (dead) return;
+    w.innerHTML = ''; w.classList.remove('loading'); w.classList.add('playing');
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    w.appendChild(f);
+  };
+  loadYT().then(() => {
+    if (dead) return;
+    pl = new YT.Player(w.querySelector('.pslot'), {
+      host: 'https://www.youtube-nocookie.com', videoId: id,
+      playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: () => { w.classList.remove('loading'); try { pl.playVideo(); } catch (e) {} },
+        onStateChange: e => {
+          const st = e.data, on = st === 1 || st === 3;
+          w.classList.toggle('playing', on);
+          w.querySelector('.pp').innerHTML = on ? PI.pause : PI.play;
+          if (st === 0) { onEnd && onEnd(); }
+        },
+        onError: () => legacy()
+      }
+    });
+    timer = setInterval(() => {
+      try {
+        const d = pl.getDuration();
+        if (d > 0 && document.activeElement !== w.querySelector('.pseek')) w.querySelector('.pseek').value = Math.round(pl.getCurrentTime() / d * 1000);
+      } catch (e) {}
+    }, 300);
+  }).catch(legacy);
+  const toggle = () => { if (!pl || !pl.getPlayerState) return; const st = pl.getPlayerState(); if (st === 1 || st === 3) pl.pauseVideo(); else pl.playVideo(); };
+  w.querySelector('.pshield').addEventListener('click', toggle);
+  w.querySelector('.pp').addEventListener('click', toggle);
+  w.querySelector('.pseek').addEventListener('input', e => { try { pl.seekTo(pl.getDuration() * e.target.value / 1000, true); } catch (er) {} });
+  w.querySelector('.pmute').addEventListener('click', e => {
+    if (!pl) return;
+    const m = pl.isMuted(); if (m) pl.unMute(); else pl.mute();
+    e.currentTarget.innerHTML = m ? PI.vol : PI.mute;
+  });
+}
+
 function select(i, play) {
   current = i;
   const l = lessons[i];
   const locked = isLocked(i);
-  box.querySelectorAll('iframe').forEach(f => f.remove());
+  unmountPlayer(box);
   $('locked-panel').hidden = !locked;
   $('locked-panel').style.backgroundImage = locked ? `url("${cover(l)}")` : '';
   poster.style.display = locked ? 'none' : '';
@@ -791,11 +882,7 @@ function select(i, play) {
 function startVideo() {
   const l = lessons[current];
   if (!l || l.locked) return;
-  const f = document.createElement('iframe');
-  f.src = `https://www.youtube-nocookie.com/embed/${l.youtube_id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
-  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  f.allowFullscreen = true;
-  box.appendChild(f);
+  mountPlayer(box, l.youtube_id, thumb(l.youtube_id), () => { unmountPlayer(box); poster.style.display = ''; });
   poster.style.display = 'none';
   if (l.locked === false && !paid) track('free_play');
   watched.add(keyOf(l));
@@ -1076,11 +1163,8 @@ $('mm-form').addEventListener('submit', async e => {
   img.onerror = () => { po.style.backgroundImage = `url("https://i.ytimg.com/vi/${ID}/hqdefault.jpg")`; };
   img.src = `https://i.ytimg.com/vi/${ID}/maxresdefault.jpg`;
   po.addEventListener('click', () => {
-    const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    fr.appendChild(f); po.style.display = 'none';
+    mountPlayer(fr, ID, po.style.backgroundImage.replace(/^url\("?|"?\)$/g, ''), () => { unmountPlayer(fr); po.style.display = ''; });
+    po.style.display = 'none';
   });
 })();
 </script>
